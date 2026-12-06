@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio UMSU FM case study</title>
+<meta name="description" content="Case study: the website and content management panel for Radio UMSU FM 91.6 Medan, designed and developed by Farhan Sindy.">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+@font-face { font-family: "Bricolage"; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* Layout idea: a night-studio hero that opens onto a cool, bright page; real screens are the pictures,
+   and the station's tuner (88 to 108, needle on 91.6) is the one recurring motif. */
+:root {
+    color-scheme: light;
+    --night: #061a30; --navy: #0a2440; --blue: #0b72bd; --blue-bright: #4fb0f5; --sun: #f5b800; --live: #e0261c;
+    --paper: #f2f5f9; --card: #ffffff; --ink: #0a1f36; --ink-2: #43566e; --ink-3: #74859b; --line: #d9e0e9;
+    --display: "Bricolage", "Geist", "Segoe UI", system-ui, sans-serif;
+    --body: "Geist", "Segoe UI", system-ui, sans-serif;
+    --wrap: 1240px; --r: 22px; --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+[id] { scroll-margin-top: 96px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img, video { display: block; max-width: 100%; }
+h1, h2, h3, p, figure, dl, dd, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.03em; line-height: 1.04; text-wrap: balance; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 40px, var(--wrap)); margin-inline: auto; }
+
+/* Reveal on scroll (only when script runs; printed pages and no-script pages show everything). */
+.js [data-r] { opacity: 0; transform: translateY(26px); }
+.js [data-r].in { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+
+/* ---------- Nav ---------- */
+.nav { position: fixed; inset: 14px 0 auto; z-index: 50; pointer-events: none; }
+.nav__in { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; width: min(100% - 28px, 980px); margin-inline: auto; padding: 9px 10px 9px 20px; border-radius: 999px; background: rgba(6, 26, 48, .72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .12); color: #fff; box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .6); }
+.nav__me { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.02em; color: #fff; text-decoration: none; white-space: nowrap; }
+.nav__links { display: flex; gap: 4px; font-size: 14px; font-weight: 500; }
+.nav__links a { padding: 7px 13px; border-radius: 999px; color: rgba(255, 255, 255, .74); text-decoration: none; transition: background .2s, color .2s; }
+.nav__links a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.nav__tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--sun); color: #1b1400; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; padding: clamp(120px, 15vw, 190px) 0 0; color: #fff; background:
+    radial-gradient(60% 50% at 82% 8%, rgba(79, 176, 245, .34), transparent 70%),
+    radial-gradient(50% 40% at 6% 58%, rgba(11, 114, 189, .5), transparent 72%),
+    linear-gradient(180deg, var(--night) 0%, #0a2f57 62%, #0b3c6e 100%); }
+.hero::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000, transparent); mask-image: radial-gradient(70% 60% at 50% 30%, #000, transparent); pointer-events: none; }
+.hero > .wrap { position: relative; }
+.onair { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.onair i { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #ff5a4f; }
+.onair i::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid #ff5a4f; animation: ping 2.2s ease-out infinite; }
+@keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.hero h1 { margin-top: 26px; font-size: clamp(46px, 9.2vw, 132px); font-weight: 800; line-height: .96; letter-spacing: -.045em; }
+.hero h1 em { font-style: normal; color: var(--blue-bright); }
+.hero h1 span { position: relative; white-space: nowrap; }
+.hero h1 span::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .09em; border-radius: 99px; background: var(--sun); transform-origin: left; animation: under 1s .5s var(--ease) both; }
+@keyframes under { from { transform: scaleX(0); } }
+.hero__row { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(24px, 5vw, 80px); align-items: end; margin-top: clamp(28px, 4vw, 48px); }
+.hero__lead { max-width: 52ch; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.5; color: rgba(255, 255, 255, .8); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+.facts dt { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.facts dd { margin-top: 4px; font-weight: 500; line-height: 1.35; }
+
+/* Tuner ruler: the station's dial, needle resting on 91.6 */
+.dial { position: relative; height: 62px; margin-top: clamp(36px, 5vw, 60px); }
+.dial__ticks { position: absolute; inset: 0 0 26px; background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 10%) 0 100% / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 1px, transparent 1px 1%) 0 100% / 100% 45% no-repeat; border-bottom: 1px solid rgba(255, 255, 255, .3); border-right: 1px solid rgba(255, 255, 255, .5); }
+.dial__nums { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .5); }
+.dial__needle { position: absolute; top: -8px; bottom: 26px; left: 18%; width: 2px; background: #ff5a4f; animation: tune 1.6s .3s var(--ease) both; }
+.dial__needle b { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); padding: 2px 8px; border-radius: 6px; background: #ff5a4f; font-size: 12px; font-weight: 700; white-space: nowrap; }
+@keyframes tune { 0% { left: 0; } 45% { left: 46%; } 75% { left: 12%; } 100% { left: 18%; } }
+
+/* Device composition straddling the hero's lower edge */
+.comp { position: relative; margin-top: clamp(40px, 5vw, 64px); margin-bottom: clamp(-190px, -13vw, -70px); padding-right: 9%; }
+.comp__phone { position: absolute; right: 0; bottom: -5%; width: 22%; z-index: 2; }
+.hint { position: absolute; left: 50%; bottom: 14px; z-index: 3; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(6, 26, 48, .82); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
+.hint svg { width: 14px; height: 14px; }
+
+/* Frames */
+.browser { display: block; width: 100%; border-radius: 16px; overflow: hidden; background: #0d1b2e; box-shadow: 0 50px 90px -40px rgba(3, 14, 28, .75), 0 0 0 1px rgba(255, 255, 255, .1); text-align: left; }
+.browser__bar { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; }
+.browser__bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+.browser__bar i:nth-child(2) { background: #febc2e; } .browser__bar i:nth-child(3) { background: #28c840; }
+.browser__bar span { margin-left: 12px; padding: 3px 14px; border-radius: 99px; background: rgba(255, 255, 255, .08); font-size: 12px; color: rgba(255, 255, 255, .6); }
+.browser__view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0a2440; }
+.browser__view img { width: 100%; height: auto; }
+.phone { display: block; width: 100%; border-radius: 13% / 6.2%; padding: 3.2%; background: #050f1b; box-shadow: 0 34px 60px -26px rgba(3, 14, 28, .8), 0 0 0 1px rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.phone__view { position: relative; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 10.5% / 4.9%; background: #0a2440; }
+.phone__view img { width: 100%; height: auto; }
+/* A long page inside a frame: glides down on hover, focus or tap */
+.pan img { position: absolute; top: 0; left: 0; transition: top 1.1s var(--ease), transform 1.1s var(--ease); }
+.pan.is-pan img { top: 100%; transform: translateY(-100%); transition: top var(--pan, 11s) linear, transform var(--pan, 11s) linear; }
+@media (hover: hover) { .pan:hover img { top: 100%; transform: translateY(-100%); transition: top var(--pan, 11s) linear, transform var(--pan, 11s) linear; } .comp:hover .hint { opacity: 0; } }
+.comp:has(.is-pan) .hint { opacity: 0; }
+
+/* ---------- Section basics ---------- */
+.sec { padding: clamp(72px, 9vw, 132px) 0 0; }
+.sec--first { padding-top: clamp(150px, 20vw, 300px); }
+.eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+.eyebrow::before { content: ""; width: 34px; height: 3px; border-radius: 9px; background: var(--sun); }
+h2 { margin-top: 16px; font-size: clamp(34px, 5vw, 68px); font-weight: 800; max-width: 17ch; }
+.sub { max-width: 60ch; margin-top: 20px; font-size: clamp(17px, 1.4vw, 20px); color: var(--ink-2); }
+.head2 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 4vw, 64px); align-items: end; }
+.head2 .sub { margin-top: 0; }
+
+/* Overview */
+.over { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 80px); margin-top: clamp(32px, 4vw, 56px); }
+.over__say { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 2.7vw, 38px); line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+.over__say mark { background: linear-gradient(transparent 62%, rgba(245, 184, 0, .55) 62%); color: inherit; }
+.over__say + p { margin-top: 22px; color: var(--ink-2); max-width: 54ch; }
+.rules li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.rules li:last-child { border-bottom: 1px solid var(--line); }
+.rules svg { width: 44px; height: 44px; padding: 11px; border-radius: 13px; background: #e3eefa; color: var(--blue); }
+.rules b { display: block; color: var(--ink); font-family: var(--display); font-size: 20px; letter-spacing: -.02em; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(40px, 5vw, 72px); border-radius: var(--r); background: var(--navy); color: #fff; overflow: hidden; }
+.stats div { padding: clamp(22px, 2.6vw, 36px); }
+.stats div + div { border-left: 1px solid rgba(255, 255, 255, .12); }
+.stats b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(52px, 7vw, 104px); line-height: .9; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.stats div:nth-child(2) b { color: var(--blue-bright); } .stats div:nth-child(3) b { color: var(--sun); } .stats div:nth-child(4) b { color: #ff7a70; }
+.stats span { display: block; margin-top: 14px; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .72); }
+
+/* Marquee */
+.tape { margin-top: clamp(72px, 9vw, 132px); padding: 16px 0; background: var(--sun); color: #1b1400; overflow: hidden; transform: rotate(-1.2deg) scale(1.03); }
+.tape__run { display: flex; width: max-content; gap: 0; animation: tape 36s linear infinite; }
+.tape span { padding: 0 22px; font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2.4vw, 32px); letter-spacing: -.02em; white-space: nowrap; }
+.tape span::after { content: "✦"; margin-left: 44px; font-size: .7em; vertical-align: middle; }
+@keyframes tape { to { transform: translateX(-50%); } }
+
+/* Bento */
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: clamp(32px, 4vw, 56px); }
+.tile { position: relative; display: flex; flex-direction: column; border-radius: var(--r); overflow: hidden; background: var(--card); border: 1px solid var(--line); }
+.tile__txt { padding: clamp(22px, 2.4vw, 32px); }
+.tile h3 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 700; }
+.tile p { margin-top: 10px; color: var(--ink-2); font-size: 16px; line-height: 1.5; max-width: 46ch; }
+.tile__img { margin: auto 0 0 clamp(22px, 2.4vw, 32px); border-radius: 14px 0 0 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(10, 36, 64, .12), 0 30px 50px -30px rgba(10, 36, 64, .5); }
+.tile__img img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.t-a { grid-column: span 7; grid-row: span 2; background: linear-gradient(160deg, #0d4c86, var(--navy)); border-color: transparent; color: #fff; }
+.t-a p, .t-d p { color: rgba(255, 255, 255, .78); }
+.t-a .tile__img { aspect-ratio: 16 / 10.5; }
+.t-b { grid-column: span 5; }
+.t-b .tile__img { aspect-ratio: 16 / 7.4; }
+.t-c { grid-column: span 5; background: var(--sun); border-color: transparent; color: #1b1400; justify-content: space-between; min-height: 250px; }
+.t-c p { color: rgba(27, 20, 0, .78); }
+.play { display: grid; place-items: center; width: 74px; height: 74px; margin: clamp(22px, 2.4vw, 32px) clamp(22px, 2.4vw, 32px) 0; border-radius: 50%; background: #1b1400; color: var(--sun); }
+.play svg { width: 28px; height: 28px; margin-left: 4px; }
+.t-d { grid-column: span 6; background: var(--navy); border-color: transparent; color: #fff; }
+.t-e { grid-column: span 6; background: #fdeceb; border-color: #f6cfcc; }
+.t-d .tile__img, .t-e .tile__img { aspect-ratio: 16 / 8.6; }
+.t-e .tile__img img { object-position: center top; }
+.t-d .tile__img img { object-position: center 22%; }
+
+/* Phones shelf */
+.shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+.shelf figure { padding: clamp(18px, 2.4vw, 34px) clamp(18px, 2.4vw, 34px) 0; border-radius: var(--r); overflow: hidden; background: #dfeaf6; }
+.shelf figure:nth-child(2) { background: #fbe7a6; } .shelf figure:nth-child(3) { background: #cfe4f8; } .shelf figure:nth-child(4) { background: #f9d5d2; }
+.shelf figcaption { margin-bottom: 16px; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+.shelf figcaption small { display: block; margin-top: 2px; font-family: var(--body); font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--ink-2); }
+.shelf .phone { margin-bottom: -38%; transition: transform .6s var(--ease); }
+.shelf figure:hover .phone { transform: translateY(-5%); }
+
+/* ---------- Motion band ---------- */
+.band { position: relative; margin-top: clamp(72px, 9vw, 132px); padding: clamp(64px, 8vw, 120px) 0; color: #fff; background: radial-gradient(90% 70% at 76% 46%, #0f5c9c 0%, var(--navy) 58%, var(--night) 100%); overflow: hidden; }
+.band .eyebrow { color: #9fd4fb; }
+.band .sub { color: rgba(255, 255, 255, .78); }
+.band__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.props { margin-top: 30px; }
+.props li { padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .78); font-size: 16px; }
+.props b { display: block; margin-bottom: 2px; font-family: var(--display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--sun); }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 11; border-radius: var(--r); overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #0f5c9c 0%, #0a2440 55%, #06182d 100%); box-shadow: 0 50px 90px -40px #000, 0 0 0 1px rgba(255, 255, 255, .16); display: grid; place-items: center; container-type: inline-size; }
+.stage__c { display: grid; justify-items: center; gap: 3.4cqw; }
+.stage__logo { position: relative; width: 25cqw; height: 25cqw; }
+.stage__logo img { position: relative; width: 100%; height: 100%; border-radius: 50%; background: #fff; padding: .8cqw; box-shadow: 0 1.4cqw 4cqw rgba(0, 0, 0, .4); }
+.stage__logo i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(159, 212, 251, .6); opacity: 0; }
+.stage.go .stage__logo img { animation: logoIn .7s var(--ease) both; }
+.stage.go .stage__logo i { animation: ringOut 2.2s ease-out both; }
+.stage.go .stage__logo i:nth-child(2) { animation-delay: .35s; border-color: rgba(245, 184, 0, .6); }
+.stage.go .stage__logo i:nth-child(3) { animation-delay: .7s; }
+@keyframes logoIn { from { transform: scale(.6); opacity: 0; } }
+@keyframes ringOut { 0% { transform: scale(.9); opacity: 0; } 20% { opacity: .9; } 100% { transform: scale(2.3); opacity: 0; } }
+.stage__num { font-family: var(--display); font-weight: 700; font-size: 6.6cqw; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stage__num small { margin-left: .3em; font-size: .36em; letter-spacing: .08em; color: #ff7a70; }
+.stage__scale { position: relative; width: 44cqw; height: 2.8cqw; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .6) 0 1px, transparent 1px 5%); border-bottom: 1px solid rgba(255, 255, 255, .4); }
+.stage__scale b { position: absolute; top: -1.3.4cqw; bottom: 0; left: 0; width: 2px; background: #ff5a4f; transition: left .95s var(--ease); }
+.stage__scale b::before { content: ""; position: absolute; left: -4px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #ff5a4f; }
+.stage.hit .stage__scale b { left: 18%; }
+.replay { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); font-size: 14px; font-weight: 600; transition: background .2s; }
+.replay:hover { background: rgba(255, 255, 255, .22); }
+.replay svg { width: 15px; height: 15px; }
+.stage__tag { position: absolute; left: 16px; top: 14px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+
+/* ---------- Admin viewer ---------- */
+.viewer { display: grid; grid-template-columns: minmax(0, 3.6fr) minmax(0, 8.4fr); gap: clamp(18px, 3vw, 40px); align-items: start; margin-top: clamp(32px, 4vw, 56px); }
+.tabs { display: grid; gap: 8px; }
+.tab { display: block; width: 100%; padding: 16px 18px; border-radius: 16px; border: 1px solid transparent; text-align: left; transition: background .25s, border-color .25s, box-shadow .25s; }
+.tab b { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 20px; letter-spacing: -.02em; }
+.tab b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background .25s, box-shadow .25s; }
+.tab span { display: block; margin-top: 4px; padding-left: 18px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.tab:hover { background: rgba(255, 255, 255, .7); }
+.tab[aria-selected="true"] { background: var(--card); border-color: var(--line); box-shadow: 0 18px 34px -24px rgba(10, 36, 64, .45); }
+.tab[aria-selected="true"] b::before { background: var(--live); box-shadow: 0 0 0 5px rgba(224, 38, 28, .16); }
+.viewer .browser { box-shadow: 0 50px 90px -46px rgba(10, 36, 64, .6), 0 0 0 1px rgba(10, 36, 64, .14); }
+.viewer .browser__view img { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease); }
+.viewer .browser__view img.on { opacity: 1; }
+.also { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: clamp(24px, 3vw, 40px); }
+.also li { padding: 20px 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.also b { display: block; margin-bottom: 4px; color: var(--ink); font-family: var(--display); font-size: 19px; letter-spacing: -.02em; }
+
+/* ---------- Problems ---------- */
+.cases { margin-top: clamp(32px, 4vw, 56px); border-top: 2px solid var(--ink); }
+.case { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.7fr)); gap: clamp(16px, 2.4vw, 36px); padding: clamp(26px, 3vw, 40px) 0; border-bottom: 1px solid var(--line); }
+.case__tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #e3eefa; color: var(--blue); font-size: 13px; font-weight: 600; }
+.case h3 { margin-top: 14px; font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; max-width: 14ch; }
+.case dt { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.case dd { margin-top: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+.case dd b { color: var(--ink); }
+.case div:last-child dt { color: var(--blue); }
+.bars { display: grid; gap: 8px; margin-top: 16px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bars span { display: block; height: 26px; padding: 0 10px; border-radius: 7px; line-height: 26px; font-weight: 600; white-space: nowrap; }
+.bars span:first-child { width: 100%; background: var(--line); color: var(--ink-2); }
+.bars span:last-child { width: 66.2%; background: var(--blue); color: #fff; }
+
+/* ---------- Design system ---------- */
+.sys { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: clamp(32px, 4vw, 56px); }
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: var(--r); overflow: hidden; min-height: 300px; }
+.swatches div { display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; color: #fff; font-size: 14px; line-height: 1.35; }
+.swatches b { font-family: var(--display); font-size: 17px; letter-spacing: -.01em; }
+.swatches code { font-family: var(--body); font-size: 13px; opacity: .78; text-transform: uppercase; }
+.type { padding: clamp(24px, 2.6vw, 36px); border-radius: var(--r); background: var(--card); border: 1px solid var(--line); display: grid; align-content: space-between; gap: 22px; }
+.type__aa { font-family: var(--display); font-weight: 800; font-size: clamp(80px, 9vw, 132px); line-height: .8; letter-spacing: -.06em; color: var(--navy); }
+.type__aa span { font-family: var(--body); font-weight: 400; color: var(--blue); letter-spacing: -.04em; }
+.type dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 15px; color: var(--ink-2); }
+.type dt { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); }
+
+/* ---------- Extras ---------- */
+.extra { display: grid; grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr); gap: clamp(28px, 5vw, 80px); align-items: center; margin-top: clamp(32px, 4vw, 56px); }
+.extra .phone { box-shadow: 0 40px 70px -34px rgba(10, 36, 64, .7), 0 0 0 1px rgba(10, 36, 64, .2); }
+.extra .phone__view { aspect-ratio: 9 / 16; }
+.extra video { width: 100%; height: 100%; object-fit: cover; }
+.dels li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 20px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.dels li:last-child { border-bottom: 1px solid var(--line); }
+.dels b { color: var(--ink); font-family: var(--display); font-size: 22px; letter-spacing: -.02em; line-height: 1.15; }
+
+/* ---------- Stack ---------- */
+.stack { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(32px, 4vw, 56px); border-radius: var(--r); background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.stack div { padding: clamp(22px, 2.4vw, 32px); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: -1px 0 0 -1px; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+.stack b { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--ink); font-family: var(--display); font-size: 21px; letter-spacing: -.02em; }
+.stack b::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--blue); transform: rotate(45deg); }
+.stack div:nth-child(3n+2) b::before { background: var(--sun); } .stack div:nth-child(3n) b::before { background: var(--live); }
+
+/* ---------- Footer ---------- */
+.foot { margin-top: clamp(80px, 10vw, 150px); padding: clamp(56px, 7vw, 100px) 0 40px; color: #fff; background: radial-gradient(70% 90% at 80% 0%, #0f5c9c, transparent 70%), var(--night); overflow: hidden; }
+.foot__by { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.foot__name { margin-top: 10px; font-family: var(--display); font-weight: 800; font-size: clamp(56px, 13vw, 190px); line-height: .9; letter-spacing: -.055em; }
+.foot__name em { font-style: normal; color: var(--blue-bright); }
+.foot__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: clamp(36px, 5vw, 64px); padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 14px; color: rgba(255, 255, 255, .66); }
+.foot__st { display: flex; align-items: center; gap: 14px; }
+.foot__st img { width: 52px; height: 52px; border-radius: 50%; background: #fff; padding: 3px; }
+.foot__st b { display: block; color: #fff; font-size: 16px; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+    body { font-size: 16px; }
+    .nav__links { display: none; }
+    .hero__row, .head2, .over, .band__grid, .viewer, .sys, .extra { grid-template-columns: 1fr; }
+    .comp { padding-right: 0; margin-bottom: -60px; }
+    .comp__phone { width: 27%; right: 4%; bottom: -12%; }
+    .sec--first { padding-top: 130px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats div:nth-child(3) { border-left: 0; }
+    .stats div:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .12); }
+    .bento > * { grid-column: 1 / -1; grid-row: auto; }
+    .shelf { grid-template-columns: 1fr 1fr; }
+    .tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 10px 16px; border-color: var(--line); border-radius: 999px; }
+    .tab b { font-size: 16px; }
+    .tab span { display: none; }
+    .also, .stack { grid-template-columns: 1fr; }
+    .case { grid-template-columns: 1fr; gap: 18px; }
+    .case h3 { max-width: none; }
+    .swatches { grid-template-columns: repeat(5, 1fr); min-height: 200px; }
+    .swatches div { padding: 10px; }
+    .swatches b { font-size: 13px; } .swatches code { font-size: 10px; }
+    .extra .phone { max-width: 250px; margin-inline: auto; }
+    .dels li { grid-template-columns: 1fr; gap: 6px; }
+    .hint { font-size: 12px; padding: 6px 11px; bottom: 8px; }
+    .stage { aspect-ratio: 1 / 1; }
+    .replay { right: 10px; bottom: 10px; padding: 7px 13px; font-size: 13px; }
+}
+@media (max-width: 520px) {
+    .nav__tag { display: none; }
+    .nav__in { width: fit-content; padding: 9px 20px; }
+    .nav__me { font-size: 15px; }
+    .facts { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dial__nums span:nth-child(even) { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js [data-r] { opacity: 1; transform: none; }
+    .tape__run, .onair i::after, .dial__needle, .hero h1 span::after { animation: none; }
+    .stage.go .stage__logo img, .stage.go .stage__logo i { animation: none; }
+    .stage__scale b { transition: none; }
+}
+@media print {
+    .nav, .hint, .replay { display: none; }
+    .js [data-r] { opacity: 1; transform: none; }
+    .hero, .band, .foot, .stats, .tape, .t-a, .t-c, .t-d, .swatches div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tile, .case, .stats, figure, .stage, .viewer { break-inside: avoid; }
+    .tape__run { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+    <div class="nav__in">
+        <a class="nav__me" href="#top">Farhan Sindy</a>
+        <nav class="nav__links" aria-label="Sections">
+            <a href="#overview">Overview</a>
+            <a href="#public">Public site</a>
+            <a href="#motion">Motion</a>
+            <a href="#admin">Admin</a>
+            <a href="#problems">Problems</a>
+            <a href="#stack">Stack</a>
+        </nav>
+        <span class="nav__tag">Case study · 2026</span>
+    </div>
+</header>
+
+<main id="top">
+    <div class="hero">
+        <div class="wrap">
+            <p class="onair"><i></i>Radio UMSU FM 91.6 · Medan</p>
+            <h1>A campus radio station's <em>home <span>on the web.</span></em></h1>
+
+            <div class="hero__row">
+                <p class="hero__lead">A website and content panel for the radio station of Universitas Muhammadiyah Sumatera Utara. Listeners get news, videos and the broadcast schedule in one place. Station staff get a panel they can run without a developer.</p>
+                <dl class="facts">
+                    <div><dt>Role</dt><dd>Design and full-stack development</dd></div>
+                    <div><dt>Year</dt><dd>2026</dd></div>
+                    <div><dt>Stack</dt><dd>Laravel 12, MariaDB, Blade, vanilla JS</dd></div>
+                    <div><dt>Status</dt><dd>Working build, in review with the university</dd></div>
+                </dl>
+            </div>
+
+            <div class="dial" aria-hidden="true">
+                <div class="dial__ticks"></div>
+                <div class="dial__needle"><b>91.6</b></div>
+                <div class="dial__nums"><span>88</span><span>90</span><span>92</span><span>94</span><span>96</span><span>98</span><span>100</span><span>102</span><span>104</span><span>106</span><span>108</span></div>
+            </div>
+
+            <div class="comp">
+                <button type="button" class="browser pan" style="--pan: 12s" aria-label="Scroll through the home page on desktop">
+                    <span class="browser__bar"><i></i><i></i><i></i><span>Radio UMSU FM · Home</span></span>
+                    <span class="browser__view" style="display:block"><img src="img/d-penuh.jpg" alt="The full home page of the Radio UMSU FM website on desktop." width="1440" height="4514"></span>
+                </button>
+                <div class="comp__phone">
+                    <button type="button" class="phone pan" style="--pan: 16s" aria-label="Scroll through the home page on a phone">
+                        <span class="phone__view" style="display:block"><img src="img/m-penuh.jpg" alt="The same home page on a phone." width="585" height="8385"></span>
+                    </button>
+                </div>
+                <span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>Hover or tap a screen to scroll it</span>
+            </div>
+        </div>
+    </div>
+
+    <section id="overview" class="sec sec--first wrap">
+        <p class="eyebrow" data-r>Overview</p>
+        <h2 data-r>One site for listeners, one panel for the studio.</h2>
+        <div class="over">
+            <div data-r>
+                <p class="over__say">The station was on YouTube and Instagram, but had <mark>no place of its own</mark> that tied it all together.</p>
+                <p>I designed and built that place: a public site that is fast and reads well on a phone, because that is where students open it, and a panel in plain Indonesian where staff write posts, manage the schedule and control what appears on the site.</p>
+            </div>
+            <ul class="rules" data-r style="--d: .1s">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Stay light</b>No JavaScript framework and no build step. Pages are rendered on the server and open quickly on slow connections.</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg><span><b>Staff can run it alone</b>Every label, hint and error message is written for someone who is not technical.</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.200 7.800 8 9 4.800-1.200 8-4.500 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Never claim what is not true</b>The site says LIVE only when YouTube confirms it, and on air only when the schedule says so.</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.500-7 5-7 7.500 0s5 7 7.500 0c1.200-3.400 2.500-5 5-5"/></svg><span><b>Respect the visitor</b>Motion is short, can be skipped, and switches off for people who ask for less animation.</span></li>
+            </ul>
+        </div>
+        <div class="stats" data-r>
+            <div><b>5</b><span>public pages: home, schedule, team, social media and post</span></div>
+            <div><b>11</b><span>sections in the admin panel</span></div>
+            <div><b>2</b><span>roles, admin and staff, with different rights</span></div>
+            <div><b>0</b><span>front-end frameworks or build tools</span></div>
+        </div>
+    </section>
+
+    <div class="tape" aria-hidden="true">
+        <div class="tape__run">
+            <span>Laravel 12</span><span>MariaDB</span><span>Blade</span><span>Vanilla JavaScript</span><span>Hotwire Turbo</span><span>Hand-written CSS</span><span>No build step</span><span>91.6 MHz</span>
+            <span>Laravel 12</span><span>MariaDB</span><span>Blade</span><span>Vanilla JavaScript</span><span>Hotwire Turbo</span><span>Hand-written CSS</span><span>No build step</span><span>91.6 MHz</span>
+        </div>
+    </div>
+
+    <section id="public" class="sec wrap">
+        <div class="head2">
+            <div><p class="eyebrow" data-r>Public site</p><h2 data-r>News, video and the schedule, without leaving the page.</h2></div>
+            <p class="sub" data-r>The look comes from the station's own logo: the blue of 91.6, the red of MHz and a yellow accent. Tuner and sound-wave shapes repeat across the pages, so the site feels like the station.</p>
+        </div>
+
+        <div class="bento">
+            <article class="tile t-a" data-r>
+                <div class="tile__txt"><h3>Posts in three formats</h3><p>Articles, videos and reels share one feed, with filters, sorting, likes and sharing. The newest post leads; the rest follow in a grid.</p></div>
+                <div class="tile__img"><img src="img/d-postingan.jpg" alt="Posts section on desktop: a featured article and a grid of article and video cards." width="2160" height="1350" loading="lazy"></div>
+            </article>
+            <article class="tile t-b" data-r style="--d: .08s">
+                <div class="tile__txt"><h3>A schedule that knows the time</h3><p>The weekly schedule opens on today, highlights the programme on air and names the next one.</p></div>
+                <div class="tile__img"><img src="img/d-jadwal.jpg" alt="Weekly broadcast schedule with day tabs." width="2160" height="1350" loading="lazy"></div>
+            </article>
+            <article class="tile t-c" data-r style="--d: .16s">
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.500v15a1 1 0 0 0 1.500.900l13-7.500a1 1 0 0 0 0-1.800l-13-7.500A1 1 0 0 0 6 4.500z"/></svg></span>
+                <div class="tile__txt"><h3>YouTube plays inside the site</h3><p>A thumbnail loads first. The player itself loads only when the visitor presses play, so pages stay quick.</p></div>
+            </article>
+            <article class="tile t-d" data-r>
+                <div class="tile__txt"><h3>Announcements that wait their turn</h3><p>A pop-up carousel for station news. It appears once per visit and stays reachable from the bell in the header.</p></div>
+                <div class="tile__img"><img src="img/d-popup.jpg" alt="Announcement pop-up over the home page." width="2160" height="1350" loading="lazy"></div>
+            </article>
+            <article class="tile t-e" data-r style="--d: .08s">
+                <div class="tile__txt"><h3>A social media gallery</h3><p>Post concepts in the station's style, each with a caption that copies in one tap and a full-size preview.</p></div>
+                <div class="tile__img"><img src="img/d-sosmed.jpg" alt="Social media gallery page with post cards." width="2160" height="1350" loading="lazy"></div>
+            </article>
+        </div>
+
+        <div class="shelf">
+            <figure data-r><figcaption>Home<small>Bottom menu within thumb reach</small></figcaption><div class="phone"><div class="phone__view"><img src="img/m-beranda.jpg" alt="Home page on a phone." width="780" height="1688" loading="lazy"></div></div></figure>
+            <figure data-r style="--d: .06s"><figcaption>Posts<small>Compact rows, more per screen</small></figcaption><div class="phone"><div class="phone__view"><img src="img/m-postingan.jpg" alt="Compact post cards on a phone." width="780" height="1688" loading="lazy"></div></div></figure>
+            <figure data-r style="--d: .12s"><figcaption>Schedule<small>Today first, on-air highlighted</small></figcaption><div class="phone"><div class="phone__view"><img src="img/m-jadwal.jpg" alt="Schedule page on a phone." width="780" height="1688" loading="lazy"></div></div></figure>
+            <figure data-r style="--d: .18s"><figcaption>Video post<small>Plays in the page</small></figcaption><div class="phone"><div class="phone__view"><img src="img/m-video.jpg" alt="A video post on a phone." width="780" height="1688" loading="lazy"></div></div></figure>
+        </div>
+    </section>
+
+    <div id="motion" class="band">
+        <div class="wrap band__grid">
+            <div>
+                <p class="eyebrow" data-r>Motion</p>
+                <h2 data-r>A two-second welcome, built from the logo.</h2>
+                <p class="sub" data-r>On the first visit, the logo arrives, sound waves spread out and a tuner needle slides to 91.6 MHz. Then the screen closes in a circle onto the logo and the site opens. It is plain CSS and a few lines of script.</p>
+                <ul class="props" data-r>
+                    <li><b>Proportional</b>Every size follows the shorter side of the screen, so it sits right on a phone and on a wide monitor.</li>
+                    <li><b>Polite</b>Plays once per session, skips on any tap, and never appears when reduced motion is requested.</li>
+                    <li><b>Safe</b>If the script fails, the layer removes itself. The announcement pop-up waits until the welcome ends.</li>
+                </ul>
+            </div>
+            <div class="stage hit" id="stage" data-r>
+                <span class="stage__tag">Live demo</span>
+                <div class="stage__c">
+                    <div class="stage__logo"><i></i><i></i><i></i><img src="img/logo.png" alt="Radio UMSU FM 91.6 logo" width="256" height="256"></div>
+                    <div class="stage__num"><span id="stageNum">91.6</span><small>MHz</small></div>
+                    <div class="stage__scale"><b></b></div>
+                </div>
+                <button type="button" class="replay" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700"/><path d="M3 4v5h5"/></svg>Replay</button>
+            </div>
+        </div>
+    </div>
+
+    <section id="admin" class="sec wrap">
+        <div class="head2">
+            <div><p class="eyebrow" data-r>Admin panel</p><h2 data-r>A panel the studio can run without a developer.</h2></div>
+            <p class="sub" data-r>Rights are split by role. Staff write and manage content. Only an admin can create accounts and read the activity log.</p>
+        </div>
+
+        <div class="viewer" data-r>
+            <div class="tabs" role="tablist" aria-label="Admin screens">
+                <button type="button" class="tab" role="tab" aria-selected="true" data-i="0"><b>Dashboard</b><span>What is on air, what changed last and what still needs filling in.</span></button>
+                <button type="button" class="tab" role="tab" aria-selected="false" data-i="1"><b>Posts</b><span>Drafts, scheduled publishing, type tabs, status filter and search.</span></button>
+                <button type="button" class="tab" role="tab" aria-selected="false" data-i="2"><b>Live YouTube</b><span>What the site shows, next to what YouTube reports for the same link.</span></button>
+                <button type="button" class="tab" role="tab" aria-selected="false" data-i="3"><b>Schedule</b><span>The source for every on-air indicator on the public site.</span></button>
+            </div>
+            <div class="browser">
+                <div class="browser__bar"><i></i><i></i><i></i><span id="viewerLabel">Kelola UMSU FM · Dashboard</span></div>
+                <div class="browser__view" id="viewer">
+                    <img class="on" src="img/a-dasbor.jpg" alt="Admin dashboard with content counts, the programme on air and a list of things still to complete." width="2160" height="1350" loading="lazy">
+                    <img src="img/a-postingan.jpg" alt="Admin posts list with type tabs, status filter, search and a table of posts." width="2160" height="1350" loading="lazy">
+                    <img src="img/a-live.jpg" alt="Live YouTube settings with a status card for the site and a status card from YouTube." width="2160" height="1350" loading="lazy">
+                    <img src="img/a-jadwal.jpg" alt="Admin schedule management page." width="2160" height="1350" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <ul class="also">
+            <li data-r><b>Import from YouTube</b>One button, or an hourly job, turns the channel's newest videos into posts. No API key needed.</li>
+            <li data-r style="--d: .08s"><b>Appearance and settings</b>Switch whole pages and sections on or off, and edit contacts and social links.</li>
+            <li data-r style="--d: .16s"><b>Activity log</b>Who changed what and when, searchable by person, action and date. Admins only.</li>
+        </ul>
+    </section>
+
+    <section id="problems" class="sec wrap">
+        <p class="eyebrow" data-r>Problems solved</p>
+        <h2 data-r>Four decisions that shaped the build.</h2>
+
+        <div class="cases">
+            <article class="case" data-r>
+                <div><span class="case__tag">Content</span><h3>Importing videos without an API key</h3></div>
+                <div><dt>Problem</dt><dd>The station wanted its YouTube videos to appear as posts on their own. A Google API key means an account, quotas and one more thing for staff to maintain.</dd></div>
+                <div><dt>Approach</dt><dd>The importer reads the channel's public feed. It records every imported video so nothing is added twice, files Shorts as reels, and saves a video as a <b>draft</b> when its title matches an existing post.</dd></div>
+                <div><dt>Result</dt><dd>One button in the panel and an hourly job. Edits staff make to an imported post are never overwritten.</dd></div>
+            </article>
+            <article class="case" data-r>
+                <div><span class="case__tag">Trust</span><h3>Saying LIVE only when it is true</h3></div>
+                <div><dt>Problem</dt><dd>A LIVE badge on a stream that ended an hour ago damages trust faster than no badge at all.</dd></div>
+                <div><dt>Approach</dt><dd>The server checks the video's real state and maps it to honest labels: live, upcoming, replay or plain video. Only YouTube links are accepted, and the player address is always built by the server.</dd></div>
+                <div><dt>Result</dt><dd>The badge on the home page refreshes every minute, and the panel shows staff exactly what visitors will see.</dd></div>
+            </article>
+            <article class="case" data-r>
+                <div><span class="case__tag">Mobile</span><h3>A home page that was ten screens long</h3></div>
+                <div><dt>Problem</dt><dd>On a phone, ten full-width post cards made the home page 8,444 px tall. Most visitors would never reach the schedule.</dd></div>
+                <div><dt>Approach</dt><dd>The first post stays large. The rest become compact rows with a small image beside the title, and video thumbnails lose their black bars.</dd></div>
+                <div><dt>Result</dt><dd>The same content, about a third shorter.<span class="bars" role="img" aria-label="Home page height on a phone: 8,444 pixels before, 5,590 pixels after."><span>Before · 8,444 px</span><span>After · 5,590 px</span></span></dd></div>
+            </article>
+            <article class="case" data-r>
+                <div><span class="case__tag">Motion</span><h3>A flicker at the end of the welcome</h3></div>
+                <div><dt>Problem</dt><dd>Just before the welcome animation closed, something looked wrong. It happened too fast to see what.</dd></div>
+                <div><dt>Approach</dt><dd>I recorded the closing frame by frame. The content was fading a few frames before the closing circle moved, and the circle was closing on the wrong point.</dd></div>
+                <div><dt>Result</dt><dd>The exit became one motion: content stays sharp, and the circle closes exactly on the logo.</dd></div>
+            </article>
+        </div>
+    </section>
+
+    <section id="system" class="sec wrap">
+        <div class="head2">
+            <div><p class="eyebrow" data-r>Visual system</p><h2 data-r>Colours and type taken from the logo.</h2></div>
+            <p class="sub" data-r>Red is kept for one meaning only: something is on air right now. Yellow marks the one action or figure that matters most on a screen.</p>
+        </div>
+        <div class="sys">
+            <div class="swatches" data-r>
+                <div style="background:#0a2440"><b>Deep navy</b><code>#0A2440</code></div>
+                <div style="background:#0b72bd"><b>Brand blue</b><code>#0B72BD</code></div>
+                <div style="background:#e8f3fb;color:#0a2440"><b>Soft blue</b><code>#E8F3FB</code></div>
+                <div style="background:#f5b800;color:#1b1400"><b>Accent yellow</b><code>#F5B800</code></div>
+                <div style="background:#e0261c"><b>On-air red</b><code>#E0261C</code></div>
+            </div>
+            <div class="type" data-r style="--d: .08s">
+                <p class="type__aa">Aa<span>Aa</span></p>
+                <dl>
+                    <div><dt>Bricolage Grotesque</dt><dd>Headlines and numbers</dd></div>
+                    <div><dt>Geist</dt><dd>Body text and interface</dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <section id="extras" class="sec wrap">
+        <p class="eyebrow" data-r>Beyond the code</p>
+        <h2 data-r>Material for presenting and promoting the site.</h2>
+        <div class="extra">
+            <div class="phone" data-r><div class="phone__view"><video src="promo.mp4" controls preload="metadata" playsinline poster="img/m-intro.jpg" aria-label="20-second promo video for Instagram Stories"></video></div></div>
+            <ul class="dels" data-r style="--d: .08s">
+                <li><b>Promo video</b><span>A 20-second vertical clip for Instagram Stories, made from real screens of the site, with voice-over and scene changes timed to the narration. Press play to watch it.</span></li>
+                <li><b>Stakeholder deck</b><span>A ten-slide presentation used to introduce the site to the university.</span></li>
+                <li><b>Shareable demo</b><span>The local build can be opened to reviewers through a secure tunnel, with debug output switched off.</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="stack" class="sec wrap">
+        <p class="eyebrow" data-r>Stack</p>
+        <h2 data-r>Built to be simple to host and to hand over.</h2>
+        <div class="stack" data-r>
+            <div><b>Back end</b>Laravel 12 on PHP with MariaDB. Blade templates rendered on the server, and a scheduled job for the YouTube import.</div>
+            <div><b>Front end</b>Hand-written CSS and vanilla JavaScript, with Hotwire Turbo for fast page changes. Files are served as written.</div>
+            <div><b>Security</b>Role-based access, CSRF protection, request throttling, security headers on every response, and server-side checks on every embedded link.</div>
+            <div><b>Performance</b>Lazy-loaded images, YouTube players loaded on demand, and animation limited to properties the browser runs cheaply.</div>
+            <div><b>Accessibility</b>Skip link, labelled controls, keyboard support in dialogs and carousels, and full support for reduced motion.</div>
+            <div><b>SEO</b>Per-page titles and descriptions, canonical addresses, Open Graph tags and structured data for the station.</div>
+        </div>
+    </section>
+</main>
+
+<footer class="foot">
+    <div class="wrap">
+        <p class="foot__by">Designed and developed by</p>
+        <p class="foot__name">Farhan <em>Sindy</em></p>
+        <div class="foot__row">
+            <div class="foot__st"><img src="img/logo.png" alt="" width="52" height="52"><span><b>Radio UMSU FM 91.6 Medan</b>Website and content panel · 2026</span></div>
+            <span>Station name and logo belong to Radio UMSU FM and Universitas Muhammadiyah Sumatera Utara.</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+    // Reveal on scroll. Hidden with opacity only, so the observer can always see the element.
+    var items = $$('[data-r]');
+    if (!('IntersectionObserver' in window) || reduce) { items.forEach(function (e) { e.classList.add('in'); }); }
+    else {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+        items.forEach(function (e) { io.observe(e); });
+        addEventListener('beforeprint', function () { items.forEach(function (e) { e.classList.add('in'); }); });
+    }
+
+    // Long screens: tap toggles the glide (hover does it on desktop through CSS).
+    $$('.pan').forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('is-pan'); }); });
+
+    // Admin viewer tabs.
+    var tabs = $$('.tab'), shots = $$('#viewer img'), label = document.getElementById('viewerLabel');
+    tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+            var i = +t.dataset.i;
+            tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+            shots.forEach(function (im, n) { im.classList.toggle('on', n === i); });
+            label.textContent = 'Kelola UMSU FM · ' + t.querySelector('b').textContent;
+        });
+    });
+
+    // Welcome animation demo: logo in, rings out, number counts 88.0 to 91.6 while the needle slides.
+    var stage = document.getElementById('stage'), num = document.getElementById('stageNum'), raf;
+    function play() {
+        if (reduce) return;
+        cancelAnimationFrame(raf);
+        stage.classList.remove('go', 'hit');
+        num.textContent = '88.0';
+        void stage.offsetWidth;
+        stage.classList.add('go');
+        setTimeout(function () {
+            stage.classList.add('hit');
+            var t0 = performance.now();
+            (function step(now) {
+                var p = Math.min(1, (now - t0) / 950), e = 1 - Math.pow(1 - p, 3);
+                num.textContent = (88 + 3.6 * e).toFixed(1);
+                if (p < 1) raf = requestAnimationFrame(step);
+            })(t0);
+        }, 350);
+    }
+    document.getElementById('replay').addEventListener('click', play);
+    if ('IntersectionObserver' in window && !reduce) {
+        var once = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { play(); once.disconnect(); } }, { threshold: 0.5 });
+        once.observe(stage);
+    }
+})();
+</script>
+</body>
+</html>
